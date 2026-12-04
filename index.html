@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Detektif Tanda Baca - Bahasa Indonesia Kelas 2 SD</title>
+  <style>
+    /* =====================================================================
+       1. VARIABEL & RESET DASAR (TEMA KARTUN 2D RAMAH ANAK SD/MI)
+       ===================================================================== */
+    :root {
+      --sky-top: #4fc3f7;
+      --sky-bottom: #e1f5fe;
+      --grass-top: #7cb342;
+      --grass-bottom: #558b2f;
+      --wood-main: #8d6e63;
+      --wood-dark: #5d4037;
+      --wood-light: #d7ccc8;
+      --board-bg: #fffdf7;
+      --primary: #ff9800;
+      --primary-dark: #e65100;
+      --secondary: #29b6f6;
+      --secondary-dark: #0277bd;
+      --success: #4caf50;
+      --success-dark: #2e7d32;
+      --danger: #ef5350;
+      --danger-dark: #c62828;
+      --purple: #ab47bc;
+      --purple-dark: #6a1b9a;
+      --text-dark: #263238;
+      --text-muted: #546e7a;
+      --font-kids: 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: var(--font-kids);
+      color: var(--text-dark);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 72%, var(--grass-top) 72%, var(--grass-bottom) 100%);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =====================================================================
+       2. LATAR BELAKANG KARTUN ANIMASI (AWAN, MATAHARI, RUMPUT)
+       ===================================================================== */
+    .scenery {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sun {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      width: 76px;
+      height: 76px;
+      background: radial-gradient(circle, #fff59d 20%, #fdd835 75%, #fbc02d 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 35px rgba(253, 216, 53, 0.85);
+      animation: pulseSun 4s ease-in-out infinite;
+    }
+
+    @keyframes pulseSun {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .cloud {
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50px;
+      opacity: 0.92;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50%;
+    }
+
+    .cloud-1 {
+      width: 120px;
+      height: 40px;
+      top: 45px;
+      left: -140px;
+      animation: moveCloud 38s linear infinite;
+    }
+    .cloud-1::before { width: 55px; height: 55px; top: -26px; left: 18px; }
+    .cloud-1::after { width: 42px; height: 42px; top: -18px; left: 62px; }
+
+    .cloud-2 {
+      width: 150px;
+      height: 46px;
+      top: 110px;
+      left: -180px;
+      animation: moveCloud 52s linear infinite 12s;
+    }
+    .cloud-2::before { width: 65px; height: 65px; top: -32px; left: 25px; }
+    .cloud-2::after { width: 50px; height: 50px; top: -22px; left: 80px; }
+
+    @keyframes moveCloud {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 350px)); }
+    }
+
+    .hills {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 28vh;
+      background: linear-gradient(180deg, #8bc34a 0%, #689f38 100%);
+      border-top: 6px solid #9ccc65;
+    }
+
+    /* =====================================================================
+       3. KONTAINER UTAMA APLIKASI
+       ===================================================================== */
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 860px;
+      padding: 12px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Tombol Audio Pojok Kanan Atas */
+    .audio-toggle {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 50;
+      background: #ffffff;
+      border: 3px solid var(--wood-dark);
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 var(--wood-dark);
+      transition: transform 0.1s;
+    }
+    .audio-toggle:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--wood-dark);
+    }
+
+    /* =====================================================================
+       4. TOMBOL EMPUK 3D (TACTILE CARTOON BUTTONS)
+       ===================================================================== */
+    .btn-3d {
+      font-family: var(--font-kids);
+      font-weight: 800;
+      border: 3px solid rgba(0, 0, 0, 0.2);
+      border-radius: 20px;
+      padding: 14px 26px;
+      font-size: 1.15rem;
+      cursor: pointer;
+      color: #fff;
+      text-shadow: 0 2px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-3d:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-3d:active {
+      transform: translateY(4px);
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #ffb74d 0%, var(--primary) 100%);
+      box-shadow: 0 6px 0 var(--primary-dark), 0 10px 18px rgba(0, 0, 0, 0.2);
+    }
+    .btn-orange:active { box-shadow: 0 2px 0 var(--primary-dark); }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #4fc3f7 0%, var(--secondary) 100%);
+      box-shadow: 0 6px 0 var(--secondary-dark), 0 10px 18px rgba(0, 0, 0, 0.18);
+    }
+    .btn-blue:active { box-shadow: 0 2px 0 var(--secondary-dark); }
+
+    .btn-green {
+      background: linear-gradient(180deg, #81c784 0%, var(--success) 100%);
+      box-shadow: 0 6px 0 var(--success-dark), 0 10px 18px rgba(0, 0, 0, 0.2);
+    }
+    .btn-green:active { box-shadow: 0 2px 0 var(--success-dark); }
+
+    /* =====================================================================
+       5. PAPAN KARTUN UTAMA (WOODEN FRAME CARD)
+       ===================================================================== */
+    .wooden-board {
+      width: 100%;
+      background: var(--board-bg);
+      border: 8px solid var(--wood-main);
+      outline: 4px solid var(--wood-dark);
+      border-radius: 28px;
+      padding: 22px 20px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22), inset 0 0 0 4px #f5eedc;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* =====================================================================
+       6. HALAMAN AWAL (START SCREEN)
+       ===================================================================== */
+    .start-header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .badge-curriculum {
+      display: inline-block;
+      background: #e3f2fd;
+      color: #0d47a1;
+      border: 2px solid #64b5f6;
+      border-radius: 999px;
+      padding: 5px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .game-title {
+      font-size: clamp(1.9rem, 5vw, 2.75rem);
+      color: #e65100;
+      text-shadow: 2px 3px 0 #ffe082, 0 4px 10px rgba(0,0,0,0.1);
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .game-subtitle {
+      font-size: 1.05rem;
+      color: #37474f;
+      font-weight: 700;
+    }
+
+    .teacher-card {
+      background: #fff8e1;
+      border: 2px dashed #ffb300;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin: 12px auto;
+      text-align: center;
+      font-size: 0.92rem;
+      color: #4e342e;
+      max-width: 600px;
+    }
+
+    /* Maskot Burung Hantu SVG */
+    .mascot-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 6px 0 12px;
+    }
+
+    .mascot-svg {
+      width: 118px;
+      height: 118px;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.15));
+      transition: transform 0.3s ease;
+    }
+
+    .mascot-bounce {
+      animation: mascotJump 0.65s ease infinite alternate;
+    }
+
+    .mascot-shake {
+      animation: mascotShake 0.45s ease;
+    }
+
+    @keyframes mascotJump {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-10px) scale(1.04); }
+    }
+
+    @keyframes mascotShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg); }
+      50% { transform: rotate(10deg); }
+      75% { transform: rotate(-6deg); }
+    }
+
+    /* Kartu Belajar Cepat (Ringkasan Materi Kelas 2 SD) */
+    .study-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    @media (min-width: 640px) {
+      .study-cards {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .study-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 12px 10px;
+      text-align: center;
+      border: 3px solid #cfd8dc;
+      box-shadow: 0 4px 0 #cfd8dc;
+    }
+
+    .study-card.c-dot { border-color: #4fc3f7; box-shadow: 0 4px 0 #0288d1; background: #f1faff; }
+    .study-card.c-ask { border-color: #ffb74d; box-shadow: 0 4px 0 #f57c00; background: #fffaf0; }
+    .study-card.c-exc { border-color: #e57373; box-shadow: 0 4px 0 #d32f2f; background: #fff5f5; }
+    .study-card.c-com { border-color: #81c784; box-shadow: 0 4px 0 #388e3c; background: #f3fbf4; }
+
+    .symbol-big {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .c-dot .symbol-big { background: #0288d1; }
+    .c-ask .symbol-big { background: #f57c00; }
+    .c-exc .symbol-big { background: #d32f2f; }
+    .c-com .symbol-big { background: #388e3c; }
+
+    .study-card h4 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      color: #263238;
+    }
+
+    .study-card p {
+      font-size: 0.78rem;
+      line-height: 1.35;
+      color: #455a64;
+    }
+
+    .start-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    /* =====================================================================
+       7. HUD (HEADS-UP DISPLAY) SAAT BERMAIN
+       ===================================================================== */
+    .hud-bar {
+      width: 100%;
+      background: #ffffff;
+      border: 4px solid var(--wood-dark);
+      border-radius: 22px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      box-shadow: 0 6px 0 rgba(93, 64, 55, 0.35);
+    }
+
+    @media (min-width: 640px) {
+      .hud-bar {
+        grid-template-columns: 1.2fr 1fr 1fr 1fr;
+        align-items: center;
+      }
+    }
+
+    .hud-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #f5f7fa;
+      padding: 6px 10px;
+      border-radius: 14px;
+      border: 2px solid #e0e6ed;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .lives-container {
+      display: flex;
+      gap: 3px;
+      font-size: 1.15rem;
+    }
+
+    .heart {
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    .heart.lost {
+      opacity: 0.22;
+      filter: grayscale(100%);
+      transform: scale(0.8);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: #e0e0e0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 2px solid #bdbdbd;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 6.66%;
+      background: linear-gradient(90deg, #ffca28, #ff7043);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* =====================================================================
+       8. AREA PERTANYAAN & INTERAKSI SOAL
+       ===================================================================== */
+    .question-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #e8f5e9;
+      border: 3px solid #a5d6a7;
+      border-radius: 20px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .mini-mascot {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .instruction-text {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #1b5e20;
+      line-height: 1.35;
+    }
+
+    .mode-pill {
+      display: inline-block;
+      background: #2e7d32;
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Kotak Kalimat Utama (Mode Lengkapi Tanda Baca) */
+    .sentence-box {
+      background: #ffffff;
+      border: 4px dashed #4fc3f7;
+      border-radius: 22px;
+      padding: 24px 18px;
+      text-align: center;
+      font-size: clamp(1.35rem, 3.8vw, 1.85rem);
+      font-weight: 800;
+      color: #263238;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.04);
+    }
+
+    .drop-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 54px;
+      height: 54px;
+      padding: 0 10px;
+      margin: 0 4px;
+      vertical-align: middle;
+      background: #fff9c4;
+      border: 3px dashed #fbc02d;
+      border-radius: 14px;
+      color: #e65100;
+      font-size: 1.8rem;
+      font-weight: 900;
+      transition: all 0.2s ease;
+    }
+
+    .drop-slot.drag-over {
+      background: #ffe082;
+      border-color: #ff6f00;
+      transform: scale(1.12);
+    }
+
+    .drop-slot.filled-correct {
+      background: #c8e6c9;
+      border: 3px solid #2e7d32;
+      color: #1b5e20;
+    }
+
+    .drop-slot.filled-wrong {
+      background: #ffcdd2;
+      border: 3px solid #c62828;
+      color: #b71c1c;
+    }
+
+    /* Lencana Tanda Baca (Mode 1: Drag or Tap) */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .punct-badge {
+      background: #ffffff;
+      border: 4px solid #29b6f6;
+      border-radius: 20px;
+      padding: 12px 6px;
+      text-align: center;
+      cursor: grab;
+      box-shadow: 0 6px 0 #0288d1;
+      transition: transform 0.12s, box-shadow 0.12s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .punct-badge:hover {
+      transform: translateY(-3px);
+      background: #f0f9ff;
+    }
+
+    .punct-badge:active {
+      cursor: grabbing;
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #0288d1;
+    }
+
+    .punct-badge.disabled {
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    .punct-char {
+      font-size: 2.2rem;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #01579b;
+    }
+
+    .punct-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #455a64;
+      margin-top: 4px;
+    }
+
+    /* Kartu Pilihan Kalimat (Mode 2: Detektif Kalimat) */
+    .sentence-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .choice-card {
+      background: #ffffff;
+      border: 4px solid #ce93d8;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: clamp(1.15rem, 3.2vw, 1.4rem);
+      font-weight: 800;
+      color: #311b92;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #8e24aa;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .choice-card:hover {
+      background: #f3e5f5;
+      transform: translateY(-2px);
+    }
+
+    .choice-card:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #8e24aa;
+    }
+
+    .choice-letter {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #8e24aa;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .choice-card.correct {
+      background: #c8e6c9;
+      border-color: #2e7d32;
+      box-shadow: 0 5px 0 #1b5e20;
+      color: #1b5e20;
+    }
+
+    .choice-card.wrong {
+      background: #ffcdd2;
+      border-color: #c62828;
+      box-shadow: 0 5px 0 #b71c1c;
+      color: #b71c1c;
+    }
+
+    .choice-card.disabled {
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       9. MODAL UMPAN BALIK & PEMBAHASAN EDUKATIF
+       ===================================================================== */
+    .feedback-panel {
+      margin-top: 18px;
+      border-radius: 20px;
+      padding: 16px 18px;
+      display: none;
+      animation: popIn 0.3s ease;
+    }
+
+    .feedback-panel.show {
+      display: block;
+    }
+
+    .feedback-panel.is-correct {
+      background: #e8f5e9;
+      border: 3px solid #4caf50;
+    }
+
+    .feedback-panel.is-wrong {
+      background: #ffebee;
+      border: 3px solid #ef5350;
+    }
+
+    .feedback-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .is-correct .feedback-title { color: #2e7d32; }
+    .is-wrong .feedback-title { color: #c62828; }
+
+    .feedback-desc {
+      font-size: 1rem;
+      line-height: 1.45;
+      color: #263238;
+      margin-bottom: 14px;
+    }
+
+    .feedback-actions {
+      text-align: right;
+    }
+
+    /* =====================================================================
+       10. MODAL CARA BERMAIN
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fffdf7;
+      border: 6px solid var(--wood-main);
+      border-radius: 26px;
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+      animation: popIn 0.25s ease;
+    }
+
+    .modal-box h3 {
+      font-size: 1.45rem;
+      color: #e65100;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .how-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 0.98rem;
+      line-height: 1.4;
+    }
+
+    .how-list li {
+      background: #fff8e1;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border-left: 5px solid #ff9800;
+    }
+
+    /* =====================================================================
+       11. HALAMAN HASIL AKHIR & EVALUASI
+       ===================================================================== */
+    .result-box {
+      text-align: center;
+      padding: 10px 6px;
+    }
+
+    .stars-row {
+      font-size: 2.8rem;
+      margin: 8px 0;
+      letter-spacing: 6px;
+    }
+
+    .score-circle {
+      width: 135px;
+      height: 135px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #fff59d 0%, #ffca28 100%);
+      border: 6px solid #f57f17;
+      margin: 12px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 0 #e65100;
+    }
+
+    .score-num {
+      font-size: 2.7rem;
+      font-weight: 900;
+      color: #bf360c;
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #5d4037;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 480px;
+      margin: 16px auto;
+    }
+
+    .stat-pill {
+      background: #ffffff;
+      border: 3px solid #cfd8dc;
+      border-radius: 16px;
+      padding: 10px 6px;
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 1.3rem;
+      color: #0277bd;
+    }
+
+    .stat-pill span {
+      font-size: 0.8rem;
+      color: #546e7a;
+      font-weight: 700;
+    }
+
+    .teacher-note {
+      background: #e1f5fe;
+      border: 3px solid #4fc3f7;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin: 14px auto 20px;
+      max-width: 560px;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      color: #01579b;
+    }
+
+    /* =====================================================================
+       12. EFEK KONFETI CSS SAAT JAWABAN BENAR
+       ===================================================================== */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 14px;
+      top: -20px;
+      z-index: 90;
+      border-radius: 3px;
+      pointer-events: none;
+      animation: fallConfetti 2.2s linear forwards;
+    }
+
+    @keyframes fallConfetti {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Latar Belakang Pemandangan Kartun -->
+  <div class="scenery" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="hills"></div>
+  </div>
+
+  <!-- Tombol Mute / Unmute Efek Suara -->
+  <button id="btnAudio" class="audio-toggle" title="Suara Aktif/Mati" aria-label="Suara">🔊</button>
+
+  <main class="app-wrapper">
+
+    <!-- =================================================================
+         HUD GAME (Tampil saat permainan berlangsung)
+         ================================================================= -->
+    <header id="hudBar" class="hud-bar" style="display: none;">
+      <div class="hud-item">
+        <span>📝 Soal:</span>
+        <span id="hudProgress">1 / 15</span>
+      </div>
+      <div class="hud-item">
+        <span>⭐ Skor:</span>
+        <span id="hudScore">0</span>
+      </div>
+      <div class="hud-item">
+        <span>⏱️ Waktu:</span>
+        <span id="hudTimer">10:00</span>
+      </div>
+      <div class="hud-item">
+        <div id="hudLives" class="lives-container" aria-label="Nyawa"></div>
+      </div>
+    </header>
+
+    <div id="progressWrap" class="progress-wrap" style="display: none;">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+
+    <!-- PAPAN UTAMA PERMAINAN -->
+    <section class="wooden-board">
+
+      <!-- ===============================================================
+           LAYAR 1: HALAMAN AWAL (START SCREEN)
+           =============================================================== -->
+      <div id="screenStart" class="screen active">
+        <div class="start-header">
+          <span class="badge-curriculum">📚 Bahasa Indonesia • Kelas 2 SD/MI (Fase A) • Semester 1</span>
+          <h1 class="game-title">🦉 Detektif Tanda Baca</h1>
+          <p class="game-subtitle">Ayo Lengkapi Kalimat dengan Tanda Baca yang Tepat!</p>
+        </div>
+
+        <div class="teacher-card">
+          👩‍🏫 Disusun oleh: <strong>Runiyati Fransiska, S.Pd</strong><br />
+          Materi: <strong>Mengenal Tanda Baca dalam Kalimat (. ? ! ,)</strong>
+        </div>
+
+        <!-- Maskot Burung Hantu Detektif SVG -->
+        <div class="mascot-box">
+          <svg class="mascot-svg mascot-bounce" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+            <!-- Topi Detektif -->
+            <ellipse cx="80" cy="34" rx="46" ry="10" fill="#5d4037" />
+            <path d="M48 34 Q80 6 112 34 Z" fill="#795548" />
+            <rect x="49" y="29" width="62" height="6" rx="3" fill="#ffb300" />
+            <!-- Badan Burung Hantu -->
+            <ellipse cx="80" cy="96" rx="48" ry="52" fill="#8d6e63" />
+            <ellipse cx="80" cy="105" rx="33" ry="36" fill="#fff8e1" />
+            <!-- Motif Bulu Perut -->
+            <path d="M66 95 Q72 101 78 95 M82 95 Q88 101 94 95 M73 108 Q80 114 87 108" stroke="#bcaaa4" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- Sayap -->
+            <ellipse cx="32" cy="98" rx="12" ry="28" transform="rotate(14 32 98)" fill="#6d4c41" />
+            <ellipse cx="128" cy="98" rx="12" ry="28" transform="rotate(-14 128 98)" fill="#6d4c41" />
+            <!-- Mata Besar & Kacamata -->
+            <circle cx="62" cy="66" r="18" fill="#ffffff" stroke="#3e2723" stroke-width="4" />
+            <circle cx="98" cy="66" r="18" fill="#ffffff" stroke="#3e2723" stroke-width="4" />
+            <line x1="78" y1="66" x2="82" y2="66" stroke="#3e2723" stroke-width="4" />
+            <circle cx="64" cy="66" r="8" fill="#263238" />
+            <circle cx="96" cy="66" r="8" fill="#263238" />
+            <circle cx="67" cy="63" r="3" fill="#ffffff" />
+            <circle cx="99" cy="63" r="3" fill="#ffffff" />
+            <!-- Paruh -->
+            <polygon points="73,77 87,77 80,89" fill="#ff9800" stroke="#e65100" stroke-width="2" />
+            <!-- Kaki -->
+            <path d="M62 146 L56 154 M65 146 L65 155 M68 146 L74 154" stroke="#ff9800" stroke-width="4" stroke-linecap="round" />
+            <path d="M92 146 L86 154 M95 146 L95 155 M98 146 L104 154" stroke="#ff9800" stroke-width="4" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <!-- Kartu Belajar Cepat -->
+        <div class="study-cards">
+          <div class="study-card c-dot">
+            <div class="symbol-big">.</div>
+            <h4>Tanda Titik</h4>
+            <p>Mengakhiri kalimat berita atau cerita biasa.</p>
+          </div>
+          <div class="study-card c-ask">
+            <div class="symbol-big">?</div>
+            <h4>Tanda Tanya</h4>
+            <p>Untuk kalimat yang menanyakan sesuatu.</p>
+          </div>
+          <div class="study-card c-exc">
+            <div class="symbol-big">!</div>
+            <h4>Tanda Seru</h4>
+            <p>Untuk kalimat perintah, ajakan, atau kagum.</p>
+          </div>
+          <div class="study-card c-com">
+            <div class="symbol-big">,</div>
+            <h4>Tanda Koma</h4>
+            <p>Pemisah daftar benda atau jeda napas sebentar.</p>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button id="btnHowTo" class="btn-3d btn-blue">📖 Cara Bermain</button>
+          <button id="btnStart" class="btn-3d btn-orange">🚀 MULAI BERMAIN</button>
+        </div>
+      </div>
+
+      <!-- ===============================================================
+           LAYAR 2: AREA BERMAIN (GAMEPLAY SCREEN)
+           =============================================================== -->
+      <div id="screenGame" class="screen">
+        <!-- Header Instruksi & Maskot Ekspresif -->
+        <div class="question-header">
+          <div id="gameMascotWrap" class="mini-mascot"></div>
+          <div>
+            <span id="modeBadge" class="mode-pill">MODE LENGKAPI KALIMAT</span>
+            <p id="questionPrompt" class="instruction-text">Pilih atau seret tanda baca yang tepat ke kotak kuning!</p>
+          </div>
+        </div>
+
+        <!-- Area Konten Soal Dinamis -->
+        <div id="questionArea"></div>
+
+        <!-- Panel Umpan Balik Edukatif -->
+        <div id="feedbackPanel" class="feedback-panel">
+          <div id="feedbackTitle" class="feedback-title"></div>
+          <p id="feedbackDesc" class="feedback-desc"></p>
+          <div class="feedback-actions">
+            <button id="btnNext" class="btn-3d btn-green">Lanjut Soal Berikutnya ➡️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===============================================================
+           LAYAR 3: HALAMAN HASIL AKHIR & EVALUASI (RESULT SCREEN)
+           =============================================================== -->
+      <div id="screenResult" class="screen">
+        <div class="result-box">
+          <h2 id="resultHeading" class="game-title" style="font-size: 2rem;">🎉 Hebat Sekali!</h2>
+          <div id="resultStars" class="stars-row">⭐⭐⭐</div>
+
+          <div class="score-circle">
+            <span id="finalScore" class="score-num">100</span>
+            <span class="score-label">NILAI AKHIR</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-pill">
+              <strong id="statCorrect" style="color: #2e7d32;">15</strong>
+              <span>Jawaban Benar</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="statWrong" style="color: #c62828;">0</strong>
+              <span>Jawaban Salah</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="statTime">08:20</strong>
+              <span>Sisa Waktu</span>
+            </div>
+          </div>
+
+          <div id="teacherEvaluation" class="teacher-note"></div>
+
+          <button id="btnRestart" class="btn-3d btn-orange">🔄 MAIN LAGI</button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Modal Cara Bermain -->
+  <div id="modalHowTo" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3>🧭 Petunjuk Bermain Detektif</h3>
+      <ul class="how-list">
+        <li><strong>1. Baca Kalimat dengan Teliti:</strong> Perhatikan apakah kalimat tersebut bercerita <b>(.)</b>, bertanya <b>(?)</b>, memerintah/mengajak <b>(!)</b>, atau menyebutkan daftar benda <b>(,)</b>.</li>
+        <li><strong>2. Klik atau Seret Lencana:</strong> Ketuk lencana tanda baca yang benar (atau seret ke kotak kuning), lalu lihat penjelasan dari Burung Hantu Detektif!</li>
+        <li><strong>3. Jaga 5 Hati ❤️:</strong> Kamu memiliki 5 kesempatan. Selesaikan ke-15 tantangan sebelum waktu 10 menit habis untuk meraih nilai 100!</li>
+      </ul>
+      <div style="text-align: center;">
+        <button id="btnCloseModal" class="btn-3d btn-green">👍 Siap, Mengerti!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. SISTEM AUDIO SINTETIS (WEB AUDIO API MURNI TANPA FILE EKSTERNAL)
+       ===================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function init() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+      }
+
+      function playTone(freq, type, duration, delay = 0, volume = 0.22) {
+        if (muted) return;
+        init();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      return {
+        toggleMute() {
+          muted = !muted;
+          return muted;
+        },
+        isMuted() {
+          return muted;
+        },
+        click() {
+          playTone(520, 'sine', 0.09, 0, 0.18);
+        },
+        correct() {
+          // Nada arpeggio ceria (C5 - E5 - G5 - C6)
+          playTone(523.25, 'triangle', 0.16, 0.00, 0.25);
+          playTone(659.25, 'triangle', 0.16, 0.09, 0.25);
+          playTone(783.99, 'triangle', 0.16, 0.18, 0.25);
+          playTone(1046.50, 'triangle', 0.35, 0.27, 0.28);
+        },
+        wrong() {
+          // Nada lembut rendah (tidak mengagetkan anak)
+          playTone(300, 'sine', 0.22, 0.00, 0.22);
+          playTone(220, 'sine', 0.32, 0.16, 0.22);
+        },
+        win() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+          notes.forEach((n, i) => playTone(n, 'triangle', 0.25, times[i], 0.25));
+        }
+      };
+    })();
+
+    /* =====================================================================
+       2. GENERATOR MASKOT SVG EKSPRESIF (NEUTRAL, HAPPY, SAD)
+       ===================================================================== */
+    function getMascotSVG(mood = 'neutral') {
+      let eyes = `
+        <circle cx="64" cy="66" r="8" fill="#263238" />
+        <circle cx="96" cy="66" r="8" fill="#263238" />
+        <circle cx="67" cy="63" r="3" fill="#ffffff" />
+        <circle cx="99" cy="63" r="3" fill="#ffffff" />
+      `;
+      let extra = '';
+
+      if (mood === 'happy') {
+        eyes = `
+          <path d="M54 68 Q62 56 70 68" stroke="#263238" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          <path d="M90 68 Q98 56 106 68" stroke="#263238" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        `;
+        extra = `
+          <circle cx="46" cy="80" r="6" fill="#ff8a80" opacity="0.7" />
+          <circle cx="114" cy="80" r="6" fill="#ff8a80" opacity="0.7" />
+        `;
+      } else if (mood === 'sad') {
+        eyes = `
+          <line x1="56" y1="60" x2="68" y2="70" stroke="#263238" stroke-width="4" stroke-linecap="round"/>
+          <line x1="68" y1="60" x2="56" y2="70" stroke="#263238" stroke-width="4" stroke-linecap="round"/>
+          <line x1="92" y1="60" x2="104" y2="70" stroke="#263238" stroke-width="4" stroke-linecap="round"/>
+          <line x1="104" y1="60" x2="92" y2="70" stroke="#263238" stroke-width="4" stroke-linecap="round"/>
+        `;
+        extra = `<path d="M114 76 Q118 85 114 90 Q110 85 114 76 Z" fill="#4fc3f7" />`;
+      }
+
+      return `
+        <svg viewBox="0 0 160 160" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="80" cy="34" rx="46" ry="10" fill="#5d4037" />
+          <path d="M48 34 Q80 6 112 34 Z" fill="#795548" />
+          <rect x="49" y="29" width="62" height="6" rx="3" fill="#ffb300" />
+          <ellipse cx="80" cy="96" rx="48" ry="52" fill="#8d6e63" />
+          <ellipse cx="80" cy="105" rx="33" ry="36" fill="#fff8e1" />
+          <circle cx="62" cy="66" r="18" fill="#ffffff" stroke="#3e2723" stroke-width="4" />
+          <circle cx="98" cy="66" r="18" fill="#ffffff" stroke="#3e2723" stroke-width="4" />
+          <line x1="78" y1="66" x2="82" y2="66" stroke="#3e2723" stroke-width="4" />
+          ${eyes}
+          ${extra}
+          <polygon points="73,77 87,77 80,89" fill="#ff9800" stroke="#e65100" stroke-width="2" />
+        </svg>
+      `;
+    }
+
+    /* =====================================================================
+       3. BANK 15 SOAL BAHASA INDONESIA KELAS 2 SD / FASE A (KURIKULUM MERDEKA)
+       ===================================================================== */
+    const QUESTIONS = [
+      {
+        id: 1,
+        mode: 'fill',
+        prompt: 'Ketuk atau seret tanda baca yang tepat untuk mengakhiri kalimat cerita ini!',
+        before: 'Ibu membeli sayur di pasar',
+        after: '',
+        answer: '.',
+        explanation: 'Tepat sekali! Kalimat "Ibu membeli sayur di pasar." adalah kalimat berita yang menceritakan suatu kegiatan, sehingga diakhiri dengan tanda titik (.).'
+      },
+      {
+        id: 2,
+        mode: 'fill',
+        prompt: 'Kalimat ini menanyakan nama teman. Tanda baca apa yang tepat?',
+        before: 'Siapa nama teman barumu',
+        after: '',
+        answer: '?',
+        explanation: 'Pintar! Kata "Siapa" digunakan untuk menanyakan orang. Setiap kalimat tanya harus diakhiri dengan tanda tanya (?).'
+      },
+      {
+        id: 3,
+        mode: 'fill',
+        prompt: 'Kalimat ini berisi permintaan tolong. Ayo lengkapi tanda bacanya!',
+        before: 'Tolong tutup pintu kelas itu',
+        after: '',
+        answer: '!',
+        explanation: 'Hebat! Kalimat permintaan atau perintah seperti "Tolong tutup pintu kelas itu!" menggunakan tanda seru (!) di akhir kalimat.'
+      },
+      {
+        id: 4,
+        mode: 'fill',
+        prompt: 'Pilih tanda baca yang sesuai untuk pertanyaan di bawah ini!',
+        before: 'Di mana kamu menyimpan buku gambar',
+        after: '',
+        answer: '?',
+        explanation: 'Bagus! Kata tanya "Di mana" menanyakan tempat, jadi di akhir kalimat wajib diberi tanda tanya (?).'
+      },
+      {
+        id: 5,
+        mode: 'fill',
+        prompt: 'Kalimat ini menunjukkan rasa kagum. Tanda baca apa yang cocok?',
+        before: 'Wah, indah sekali pemandangan pantai ini',
+        after: '',
+        answer: '!',
+        explanation: 'Luar biasa! Ungkapan rasa kagum atau kaget seperti kata "Wah" diakhiri dengan tanda seru (!).'
+      },
+      {
+        id: 6,
+        mode: 'fill',
+        prompt: 'Bacalah dengan saksama! Tanda baca apa yang melengkapi kalimat ini?',
+        before: 'Budi dan Siti rajin menyiram bunga setiap pagi',
+        after: '',
+        answer: '.',
+        explanation: 'Benar! Kalimat tersebut memberitahukan kebiasaan baik Budi dan Siti, maka diakhiri tanda titik (.).'
+      },
+      {
+        id: 7,
+        mode: 'fill',
+        prompt: 'Perhatikan kata pertama kalimat ini! Tanda baca apa yang tepat?',
+        before: 'Kapan kita akan berkunjung ke rumah nenek',
+        after: '',
+        answer: '?',
+        explanation: 'Cerdas! Kata "Kapan" menanyakan waktu, sehingga termasuk kalimat tanya dan diakhiri tanda tanya (?).'
+      },
+      {
+        id: 8,
+        mode: 'fill',
+        prompt: 'Kalimat ini berisi larangan menjaga kebersihan. Tanda baca apa yang tepat?',
+        before: 'Jangan membuang sampah sembarangan',
+        after: '',
+        answer: '!',
+        explanation: 'Tepat! Kalimat larangan seperti "Jangan membuang sampah sembarangan!" menggunakan tanda seru (!).'
+      },
+      {
+        id: 9,
+        mode: 'fill',
+        prompt: 'Perhatikan tanda baca di TENGAH kalimat perincian buah-buahan berikut!',
+        before: 'Ibu membeli apel',
+        after: ' jeruk, dan pisang.',
+        answer: ',',
+        explanation: 'Hebat! Tanda koma (,) digunakan untuk memisahkan nama-nama benda yang disebutkan lebih dari dua secara berurutan.'
+      },
+      {
+        id: 10,
+        mode: 'fill',
+        prompt: 'Lengkapi kalimat tentang hewan peliharaan Lani berikut ini!',
+        before: 'Kucing peliharaan Lani memiliki bulu yang putih bersih',
+        after: '',
+        answer: '.',
+        explanation: 'Betul! Kalimat ini menjelaskan ciri-ciri kucing Lani (kalimat berita), sehingga diakhiri tanda titik (.).'
+      },
+      {
+        id: 11,
+        mode: 'fill',
+        prompt: 'Kalimat ini menanyakan jumlah benda. Tanda baca apa yang tepat?',
+        before: 'Berapa jumlah pensil di dalam kotakmu',
+        after: '',
+        answer: '?',
+        explanation: 'Pintar sekali! Kata tanya "Berapa" menanyakan jumlah, sehingga harus diakhiri tanda tanya (?).'
+      },
+      {
+        id: 12,
+        mode: 'fill',
+        prompt: 'Kalimat ini berisi ajakan bekerja bakti. Lengkapi tanda bacanya!',
+        before: 'Ayo, kita bersihkan halaman sekolah bersama-sama',
+        after: '',
+        answer: '!',
+        explanation: 'Mantap! Kalimat ajakan yang diawali kata "Ayo" diakhiri dengan tanda seru (!).'
+      },
+      {
+        id: 13,
+        mode: 'choice',
+        prompt: 'Jadilah Detektif! Manakah penulisan KALIMAT TANYA yang paling benar?',
+        options: [
+          'Mengapa kamu menangis?',
+          'Mengapa kamu menangis.',
+          'Mengapa kamu menangis!'
+        ],
+        answerIndex: 0,
+        explanation: 'Benar! Kata "Mengapa" menanyakan alasan atau sebab, jadi penulisan yang tepat diakhiri tanda tanya: "Mengapa kamu menangis?"'
+      },
+      {
+        id: 14,
+        mode: 'choice',
+        prompt: 'Manakah penulisan KALIMAT BERITA yang paling tepat di bawah ini?',
+        options: [
+          'Adik sedang tidur siang?',
+          'Adik sedang tidur siang!',
+          'Adik sedang tidur siang.'
+        ],
+        answerIndex: 2,
+        explanation: 'Tepat! "Adik sedang tidur siang." memberitahukan keadaan adik, sehingga diakhiri tanda titik (.).'
+      },
+      {
+        id: 15,
+        mode: 'fill',
+        prompt: 'Tantangan Terakhir! Kalimat ini berisi peringatan keselamatan di jalan.',
+        before: 'Hati-hati saat menyeberang jalan raya',
+        after: '',
+        answer: '!',
+        explanation: 'Selamat! Kalimat peringatan atau seruan agar berhati-hati menggunakan tanda seru (!) di akhir kalimat.'
+      }
+    ];
+
+    /* =====================================================================
+       4. STATE & LOGIKA PERMAINAN UTAMA
+       ===================================================================== */
+    const MAX_LIVES = 5;
+    const TOTAL_TIME_SECONDS = 600; // 10 Menit
+
+    let state = {
+      currentIndex: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      lives: MAX_LIVES,
+      timeLeft: TOTAL_TIME_SECONDS,
+      timerId: null,
+      answered: false
+    };
+
+    // Referensi Elemen DOM
+    const elScreenStart = document.getElementById('screenStart');
+    const elScreenGame = document.getElementById('screenGame');
+    const elScreenResult = document.getElementById('screenResult');
+    const elHudBar = document.getElementById('hudBar');
+    const elProgressWrap = document.getElementById('progressWrap');
+    const elProgressFill = document.getElementById('progressFill');
+    const elHudProgress = document.getElementById('hudProgress');
+    const elHudScore = document.getElementById('hudScore');
+    const elHudTimer = document.getElementById('hudTimer');
+    const elHudLives = document.getElementById('hudLives');
+
+    const elGameMascotWrap = document.getElementById('gameMascotWrap');
+    const elModeBadge = document.getElementById('modeBadge');
+    const elQuestionPrompt = document.getElementById('questionPrompt');
+    const elQuestionArea = document.getElementById('questionArea');
+    const elFeedbackPanel = document.getElementById('feedbackPanel');
+    const elFeedbackTitle = document.getElementById('feedbackTitle');
+    const elFeedbackDesc = document.getElementById('feedbackDesc');
+    const elBtnNext = document.getElementById('btnNext');
+
+    // Hitung Skor Skala 0 - 100
+    function calculateScore() {
+      return Math.round((state.correctCount / QUESTIONS.length) * 100);
+    }
+
+    // Format Waktu MM:SS
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // Perbarui Tampilan HUD
+    function updateHUD() {
+      elHudProgress.textContent = `${Math.min(state.currentIndex + 1, QUESTIONS.length)} / ${QUESTIONS.length}`;
+      elHudScore.textContent = calculateScore();
+      elHudTimer.textContent = formatTime(state.timeLeft);
+
+      const pct = ((state.currentIndex + (state.answered ? 1 : 0)) / QUESTIONS.length) * 100;
+      elProgressFill.style.width = `${Math.max(6.6, pct)}%`;
+
+      // Render Hati Nyawa
+      let heartsHTML = '';
+      for (let i = 0; i < MAX_LIVES; i++) {
+        const lostClass = i >= state.lives ? 'lost' : '';
+        heartsHTML += `<span class="heart ${lostClass}">❤️</span>`;
+      }
+      elHudLives.innerHTML = heartsHTML;
+    }
+
+    // Mulai Timer Mundur
+    function startTimer() {
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        elHudTimer.textContent = formatTime(state.timeLeft);
+
+        if (state.timeLeft <= 60) {
+          elHudTimer.style.color = '#d32f2f';
+        } else {
+          elHudTimer.style.color = 'inherit';
+        }
+
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          finishGame('timeup');
+        }
+      }, 1000);
+    }
+
+    // Konfeti Perayaan
+    function spawnConfetti() {
+      const colors = ['#ffca28', '#4fc3f7', '#81c784', '#ff7043', '#ba68c8'];
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = `${1.4 + Math.random() * 1.2}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2600);
+      }
+    }
+
+    // Tampilkan Layar Tertentu
+    function showScreen(screenEl) {
+      [elScreenStart, elScreenGame, elScreenResult].forEach(s => s.classList.remove('active'));
+      screenEl.classList.add('active');
+    }
+
+    // Render Soal Saat Ini
+    function renderQuestion() {
+      state.answered = false;
+      const q = QUESTIONS[state.currentIndex];
+
+      elFeedbackPanel.className = 'feedback-panel';
+      elGameMascotWrap.innerHTML = getMascotSVG('neutral');
+      elQuestionPrompt.textContent = q.prompt;
+      updateHUD();
+
+      if (q.mode === 'fill') {
+        elModeBadge.textContent = `SOAL ${q.id} • LENGKAPI TANDA BACA`;
+        elModeBadge.style.background = '#0277bd';
+
+        elQuestionArea.innerHTML = `
+          <div class="sentence-box">
+            <span>${q.before}</span><span id="dropSlot" class="drop-slot" aria-label="Kotak Tanda Baca">?</span><span>${q.after}</span>
+          </div>
+          <div class="badges-grid">
+            <button class="punct-badge" draggable="true" data-val=".">
+              <span class="punct-char">.</span>
+              <span class="punct-label">Titik</span>
+            </button>
+            <button class="punct-badge" draggable="true" data-val="?">
+              <span class="punct-char">?</span>
+              <span class="punct-label">Tanya</span>
+            </button>
+            <button class="punct-badge" draggable="true" data-val="!">
+              <span class="punct-char">!</span>
+              <span class="punct-label">Seru</span>
+            </button>
+            <button class="punct-badge" draggable="true" data-val=",">
+              <span class="punct-char">,</span>
+              <span class="punct-label">Koma</span>
+            </button>
+          </div>
+        `;
+
+        setupFillInteractions(q);
+      } else {
+        elModeBadge.textContent = `SOAL ${q.id} • DETEKTIF KALIMAT`;
+        elModeBadge.style.background = '#7b1fa2';
+
+        const letters = ['A', 'B', 'C'];
+        const cardsHTML = q.options.map((opt, idx) => `
+          <button class="choice-card" data-idx="${idx}">
+            <span class="choice-letter">${letters[idx]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('');
+
+        elQuestionArea.innerHTML = `<div class="sentence-choices">${cardsHTML}</div>`;
+        setupChoiceInteractions(q);
+      }
+    }
+
+    // Interaksi Mode 1 (Tap atau Drag-and-Drop Lencana)
+    function setupFillInteractions(q) {
+      const slot = document.getElementById('dropSlot');
+      const badges = document.querySelectorAll('.punct-badge');
+
+      badges.forEach(badge => {
+        // Klik / Tap langsung (sangat ramah anak kelas 2 SD di HP/Tablet)
+        badge.addEventListener('click', () => {
+          if (state.answered) return;
+          evaluateFillAnswer(badge.dataset.val, q);
+        });
+
+        // Drag start (Desktop)
+        badge.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', badge.dataset.val);
+        });
+      });
+
+      slot.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (!state.answered) slot.classList.add('drag-over');
+      });
+
+      slot.addEventListener('dragleave', () => {
+        slot.classList.remove('drag-over');
+      });
+
+      slot.addEventListener('drop', (e) => {
+        e.preventDefault();
+        slot.classList.remove('drag-over');
+        if (state.answered) return;
+        const droppedVal = e.dataTransfer.getData('text/plain');
+        if (droppedVal) {
+          evaluateFillAnswer(droppedVal, q);
+        }
+      });
+    }
+
+    // Evaluasi Jawaban Mode 1
+    function evaluateFillAnswer(chosen, q) {
+      state.answered = true;
+      const slot = document.getElementById('dropSlot');
+      const badges = document.querySelectorAll('.punct-badge');
+      badges.forEach(b => b.classList.add('disabled'));
+
+      slot.textContent = chosen;
+      const isCorrect = chosen === q.answer;
+
+      if (isCorrect) {
+        slot.classList.add('filled-correct');
+        handleCorrect(q.explanation);
+      } else {
+        slot.classList.add('filled-wrong');
+        handleWrong(`Jawaban yang tepat adalah tanda <b>(${q.answer})</b>. ${q.explanation}`);
+      }
+    }
+
+    // Interaksi Mode 2 (Pilihan Ganda Kartu Kalimat)
+    function setupChoiceInteractions(q) {
+      const cards = document.querySelectorAll('.choice-card');
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          if (state.answered) return;
+          state.answered = true;
+
+          const pickedIdx = Number(card.dataset.idx);
+          cards.forEach(c => c.classList.add('disabled'));
+
+          if (pickedIdx === q.answerIndex) {
+            card.classList.add('correct');
+            handleCorrect(q.explanation);
+          } else {
+            card.classList.add('wrong');
+            cards[q.answerIndex].classList.add('correct');
+            handleWrong(q.explanation);
+          }
+        });
+      });
+    }
+
+    // Penanganan Jawaban Benar
+    function handleCorrect(explanation) {
+      state.correctCount++;
+      SoundFX.correct();
+      spawnConfetti();
+
+      elGameMascotWrap.innerHTML = getMascotSVG('happy');
+      elGameMascotWrap.classList.remove('mascot-shake');
+      elGameMascotWrap.classList.add('mascot-bounce');
+
+      elFeedbackPanel.className = 'feedback-panel show is-correct';
+      elFeedbackTitle.innerHTML = '🌟 Hebat! Jawabanmu Benar!';
+      elFeedbackDesc.innerHTML = explanation;
+
+      updateNextButtonLabel();
+      updateHUD();
+    }
+
+    // Penanganan Jawaban Salah
+    function handleWrong(explanation) {
+      state.wrongCount++;
+      state.lives = Math.max(0, state.lives - 1);
+      SoundFX.wrong();
+
+      elGameMascotWrap.innerHTML = getMascotSVG('sad');
+      elGameMascotWrap.classList.remove('mascot-bounce');
+      void elGameMascotWrap.offsetWidth;
+      elGameMascotWrap.classList.add('mascot-shake');
+
+      elFeedbackPanel.className = 'feedback-panel show is-wrong';
+      elFeedbackTitle.innerHTML = '💡 Ups, Kurang Tepat! Ayo Belajar Bersama:';
+      elFeedbackDesc.innerHTML = explanation;
+
+      updateNextButtonLabel();
+      updateHUD();
+    }
+
+    function updateNextButtonLabel() {
+      if (state.lives <= 0) {
+        elBtnNext.textContent = '📊 Lihat Hasil Evaluasi';
+      } else if (state.currentIndex >= QUESTIONS.length - 1) {
+        elBtnNext.textContent = '🏆 Lihat Nilai Akhir';
+      } else {
+        elBtnNext.textContent = 'Lanjut Soal Berikutnya ➡️';
+      }
+    }
+
+    // Lanjut ke Soal Berikutnya atau Akhiri Permainan
+    function nextStep() {
+      SoundFX.click();
+      if (state.lives <= 0) {
+        finishGame('nolives');
+        return;
+      }
+
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        finishGame('completed');
+      }
+    }
+
+    // Halaman Hasil Akhir & Evaluasi
+    function finishGame(reason) {
+      clearInterval(state.timerId);
+      elHudBar.style.display = 'none';
+      elProgressWrap.style.display = 'none';
+      showScreen(elScreenResult);
+
+      const finalScore = calculateScore();
+      document.getElementById('finalScore').textContent = finalScore;
+      document.getElementById('statCorrect').textContent = state.correctCount;
+      document.getElementById('statWrong').textContent = state.wrongCount;
+      document.getElementById('statTime').textContent = formatTime(state.timeLeft);
+
+      const elHeading = document.getElementById('resultHeading');
+      const elStars = document.getElementById('resultStars');
+      const elEval = document.getElementById('teacherEvaluation');
+
+      if (finalScore >= 85) {
+        SoundFX.win();
+        spawnConfetti();
+        elHeading.textContent = '🏆 Luar Biasa, Detektif Juara!';
+        elStars.textContent = '⭐⭐⭐';
+        elEval.innerHTML = `<b>Pesan Ibu Runiyati Fransiska, S.Pd:</b><br>"Selamat! Kamu sudah sangat mahir menggunakan tanda titik (.), tanda tanya (?), tanda seru (!), dan tanda koma (,) dalam kalimat. Pertahankan prestasimu!"`;
+      } else if (finalScore >= 60) {
+        SoundFX.win();
+        elHeading.textContent = '👏 Bagus Sekali, Terus Berlatih!';
+        elStars.textContent = '⭐⭐';
+        elEval.innerHTML = `<b>Pesan Ibu Runiyati Fransiska, S.Pd:</b><br>"Kamu sudah memahami sebagian besar tanda baca dengan baik. Coba mainkan sekali lagi agar nilaimu semakin sempurna!"`;
+      } else {
+        elHeading.textContent = reason === 'nolives' ? '💪 Kesempatan Habis, Ayo Coba Lagi!' : '📚 Tetap Semangat Belajar!';
+        elStars.textContent = '⭐';
+        elEval.innerHTML = `<b>Pesan Ibu Runiyati Fransiska, S.Pd:</b><br>"Jangan menyerah ya! Ingat: tanda titik (.) untuk cerita, tanda tanya (?) untuk bertanya, dan tanda seru (!) untuk perintah/ajakan. Yuk, coba bermain lagi!"`;
+      }
+    }
+
+    // Mulai / Reset Permainan
+    function startGame() {
+      SoundFX.click();
+      state = {
+        currentIndex: 0,
+        correctCount: 0,
+        wrongCount: 0,
+        lives: MAX_LIVES,
+        timeLeft: TOTAL_TIME_SECONDS,
+        timerId: null,
+        answered: false
+      };
+
+      elHudBar.style.display = 'grid';
+      elProgressWrap.style.display = 'block';
+      showScreen(elScreenGame);
+      renderQuestion();
+      startTimer();
+    }
+
+    /* =====================================================================
+       5. EVENT LISTENERS NAVIGASI
+       ===================================================================== */
+    document.getElementById('btnStart').addEventListener('click', startGame);
+    document.getElementById('btnRestart').addEventListener('click', startGame);
+    elBtnNext.addEventListener('click', nextStep);
+
+    // Modal Cara Bermain
+    const modalHowTo = document.getElementById('modalHowTo');
+    document.getElementById('btnHowTo').addEventListener('click', () => {
+      SoundFX.click();
+      modalHowTo.classList.add('open');
+    });
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      SoundFX.click();
+      modalHowTo.classList.remove('open');
+    });
+    modalHowTo.addEventListener('click', (e) => {
+      if (e.target === modalHowTo) modalHowTo.classList.remove('open');
+    });
+
+    // Tombol Mute/Unmute Audio
+    const btnAudio = document.getElementById('btnAudio');
+    btnAudio.addEventListener('click', () => {
+      const isMuted = SoundFX.toggleMute();
+      btnAudio.textContent = isMuted ? '🔇' : '🔊';
+      if (!isMuted) SoundFX.click();
+    });
+  </script>
+</body>
+</html>
